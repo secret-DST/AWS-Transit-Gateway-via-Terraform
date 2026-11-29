@@ -87,10 +87,12 @@ The Transit Gateway enables private communication between the three VPCs.
 | `user_data.sh` | Executes the EC2 instance bootstrap script. |
 | `variable.tf` | Declares the Terraform input variables. |
 
-### 3. Configure the Terraform backend
+### Configure the Terraform backend
 
 The project includes an S3 backend configuration in `backend.tf`.
+Since we are working with AWS, we will leverage S3 to store our terraform state file. This is because storing our terraform state file remotely is much more secure than keeping it locally. Human error, accidental deletion are also risks associated with storing it locally. In addition, storing it remotely will enable seamless collaboration as any other entity working on the same terraform project can access it - with the right controls and access.
 
+Previously, DynamoDB was utilised alongside S3 to provide state locking, to prevent concurrent operations, which could result in corrupting the state file. However, terraform has made this process more convenient by providing state locking through "use_lockfile = true" configuration. Therefore, we will only be utilising S3 with the built in configuration, rather than the deprecated DynamoDB method. (The configuration for this process is in backend.tf)
 Before deployment, update the following placeholders with your own existing S3 bucket and state-file key:
 
 ```hcl
@@ -107,7 +109,10 @@ terraform {
 
 Alternatively, you can temporarily disable the S3 backend configuration if you want to use local Terraform state.
 
-### 4. Configure Terraform variables
+### User data script
+The bash script in "user_data.sh" is a simple but fault-proof configuration for the ec2 instances we deploy in across the subnets. It creates a simple Apache 2 web server, that displays the hostname of each EC2 instance.
+
+### Configure Terraform variables
 
 Create a `terraform.tfvars` file in the project directory.
 
